@@ -2,11 +2,12 @@ module inferencerig
 
 // Patch version is pinned deliberately: every workflow resolves its toolchain
 // from this line (setup-go with go-version-file: go.mod), so it is also the
-// version the standard library is scanned and shipped at. 1.26.9 clears
-// GO-2026-6603..6617 (crypto/tls, net/http, net/textproto), on top of the
+// version the standard library is scanned and shipped at. 1.26.12 clears
+// GO-2026-6859, -7049, -7051 and -7052 (net/http), on top of GO-2026-6603..6617
+// (crypto/tls, net/http, net/textproto) and the
 // earlier GO-2026-6218, -6090, -6089, -5972 and -5026, all of which govulncheck
 // reports as reachable from the gateway's HTTP server. Bump this line to clear future stdlib advisories.
-go 1.26.10
+go 1.26.12
 
 require (
 	charm.land/bubbles/v2 v2.2.1
