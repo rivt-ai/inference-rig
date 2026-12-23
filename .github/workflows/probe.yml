@@ -13,12 +13,7 @@ jobs:
         include:
           - { name: base, deps: "" }
           - { name: bits, deps: "bits-ui@2.24.1" }
-          - { name: jsdom, deps: "jsdom@31.0.1" }
-          - { name: svelte, deps: "svelte@5.61.1" }
-          - { name: bits-jsdom, deps: "bits-ui@2.24.1 jsdom@31.0.1" }
-          - { name: bits-svelte, deps: "bits-ui@2.24.1 svelte@5.61.1" }
           - { name: all157, deps: "ALL" }
-          - { name: all157-oldbits, deps: "ALL bits-ui@2.19.5" }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
