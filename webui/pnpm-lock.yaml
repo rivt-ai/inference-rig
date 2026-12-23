@@ -74,9 +74,6 @@ importers:
       mode-watcher:
         specifier: ^1.1.0
         version: 1.1.0(svelte@5.57.3)
-      playwright:
-        specifier: ^1.64.1
-        version: 1.64.1
       shadcn-svelte:
         specifier: ^1.7.2
         version: 1.7.2(svelte@5.57.3)
