@@ -1,4 +1,4 @@
-import { cleanup, render, screen, within } from '@testing-library/svelte';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { tick } from 'svelte';
@@ -92,8 +92,8 @@ describe('RuntimePanel dashboard', () => {
     await user.click(screen.getByRole('button', { name: 'Restart' }));
     await user.click(screen.getByRole('button', { name: 'Restart profile' }));
     expect(app.restartProfile).toHaveBeenCalledWith('qwen');
-    await tick();
-    expect(screen.queryByText('Restart qwen?')).not.toBeInTheDocument();
+    // bits-ui unmounts the closed dialog on a later animation frame.
+    await waitFor(() => expect(screen.queryByText('Restart qwen?')).not.toBeInTheDocument());
   });
 
   it('retains metrics while marking a failed refresh stale', async () => {
