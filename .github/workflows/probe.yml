@@ -1,0 +1,58 @@
+name: Probe
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  probe:
+    name: probe ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: base, deps: "" }
+          - { name: bits, deps: "bits-ui@2.24.1" }
+          - { name: jsdom, deps: "jsdom@31.0.1" }
+          - { name: svelte, deps: "svelte@5.61.1" }
+          - { name: bits-jsdom, deps: "bits-ui@2.24.1 jsdom@31.0.1" }
+          - { name: bits-svelte, deps: "bits-ui@2.24.1 svelte@5.61.1" }
+          - { name: all157, deps: "ALL" }
+          - { name: all157-oldbits, deps: "ALL bits-ui@2.19.5" }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: go.sum
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 10.22.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: webui/pnpm-lock.yaml
+      - name: Run the test 20 times
+        env:
+          DEPS: ${{ matrix.deps }}
+        run: |
+          git fetch -q origin pull/157/head
+          cd webui
+          case "$DEPS" in ALL*)
+            git show bb339342211c930da02144a00ea644914a828ee9:webui/package.json > package.json
+            git show bb339342211c930da02144a00ea644914a828ee9:webui/pnpm-lock.yaml > pnpm-lock.yaml ;;
+          esac
+          DEPS="${DEPS#ALL}"
+          pnpm install --frozen-lockfile
+          if [ -n "$DEPS" ]; then pnpm add -D $DEPS; fi
+          pnpm run generate:rpc
+          pass=0; fail=0
+          for i in $(seq 20); do
+            if pnpm exec vitest run RuntimePanel -t 'closes the confirmation' > out.txt 2>&1; then pass=$((pass+1)); else fail=$((fail+1)); cp out.txt last.txt; fi
+          done
+          echo "RESULT pass=$pass fail=$fail"
+          if [ -f last.txt ]; then grep -E 'Error|FAIL' last.txt | head -5; fi
